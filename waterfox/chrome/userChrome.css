@@ -53,46 +53,20 @@ tab-group .tab-group-label::after {
   opacity: 0.85 !important;
 }
 
-/* 1. Continuous 1px monochrome group trunk line */
+/* Monochrome group colors */
 tab-group {
   --tab-group-color: color-mix(in srgb, currentColor 28%, transparent) !important;
   --tab-group-color-invert: color-mix(in srgb, currentColor 28%, transparent) !important;
   --tab-group-line-thickness: 1px !important;
-  position: relative !important;
 }
 
-tab-group .tab-group-line {
-  width: 1px !important;
-  background-color: color-mix(in srgb, currentColor 28%, transparent) !important;
-  border-radius: 0 !important;
-}
-
-/* 2. Horizontal branch ticks connecting top-level group tabs to the trunk line */
-tab-group .tabbrowser-tab {
-  position: relative !important;
-  overflow: visible !important;
-}
-
-tab-group .tabbrowser-tab::before {
-  content: "" !important;
-  position: absolute !important;
-  left: 1px !important;    /* Starts right on the vertical line instead of poking past it */
-  top: 50% !important;
-  width: 6px !important;     /* Short tick that stays between the vertical line and the tab */
-  height: 1px !important;
-  background-color: color-mix(in srgb, currentColor 28%, transparent) !important;
-  pointer-events: none !important;
-}
-
-/* Hide tick on indented child tabs (any tab shifted inward from the left edge) */
-tab-group .tabbrowser-tab[style*="margin-inline-start"]::before,
-tab-group .tabbrowser-tab[style*="--tab-indent"]::before,
-tab-group .tabbrowser-tab[level]:not([level="0"])::before {
+/* Remove the tab-group and tree guide lines completely */
+tab-group .tab-group-line,
+tab-group .tab-group-label-container::after,
+tab-group .tab-group-overflow-count-container::after {
   display: none !important;
 }
 
-/* Hide tick on indented child tabs so they don't leave floating dashes */
-tab-group .tabbrowser-tab[level="1"]::before,
-tab-group .tabbrowser-tab[style*="--tab-indent"]::before {
-  display: none !important;
+tab-group .tabbrowser-tab[data-tree-level]:not([data-tree-level="0"]) {
+  border-inline-start-color: transparent !important;
 }
