@@ -1,0 +1,113 @@
+/* Kill the speech-bubble pill shape and hardcoded white/bright colors */
+.tab-group-label-container {
+  margin-inline: 0 !important;
+  padding-inline: 0 !important;
+  width: 100% !important;
+}
+
+.tab-group-label {
+  border-radius: 4px !important;
+  background-color: transparent !important;
+  color: inherit !important;
+  border: none !important;
+  box-shadow: none !important;
+
+  width: 100% !important;
+  display: flex !important;
+  align-items: center !important;
+  padding: 6px 8px !important;
+  font-weight: 600 !important;
+}
+
+/* Match your theme's hover state */
+.tab-group-label:hover {
+  background-color: color-mix(in srgb, currentColor 10%, transparent) !important;
+}
+
+/* Tree twisty arrow before the folder icon */
+tab-group[collapsed] .tab-group-label::before {
+  content: "›" !important;
+  order: -2 !important;
+  opacity: 0.85 !important;
+  margin-right: 6px !important;
+}
+
+tab-group:not([collapsed]) .tab-group-label::before {
+  content: "⌄" !important;
+  order: -2 !important;
+  opacity: 0.85 !important;
+  margin-right: 6px !important;
+}
+
+/* Monochrome theme-matched folder icon right after the twisty arrow */
+tab-group .tab-group-label::after {
+  content: "" !important;
+  order: -1 !important;
+  display: inline-block !important;
+  width: 15px !important;
+  height: 15px !important;
+  margin-right: 7px !important;
+  flex-shrink: 0 !important;
+  background-color: currentColor !important;
+  mask: url("chrome://global/skin/icons/folder.svg") no-repeat center / contain !important;
+  opacity: 0.85 !important;
+}
+
+/* 1. Continuous 1px monochrome group trunk line */
+tab-group {
+  --tab-group-color: color-mix(in srgb, currentColor 28%, transparent) !important;
+  --tab-group-color-invert: color-mix(in srgb, currentColor 28%, transparent) !important;
+  --tab-group-line-thickness: 1px !important;
+  position: relative !important;
+}
+
+tab-group .tab-group-line {
+  width: 1px !important;
+  background-color: color-mix(in srgb, currentColor 28%, transparent) !important;
+  border-radius: 0 !important;
+}
+
+/* 2. Horizontal branch ticks connecting top-level group tabs to the trunk line */
+tab-group .tabbrowser-tab {
+  position: relative !important;
+  overflow: visible !important;
+}
+
+tab-group .tabbrowser-tab::before {
+  content: "" !important;
+  position: absolute !important;
+  left: 1px !important;    /* Starts right on the vertical line instead of poking past it */
+  top: 50% !important;
+  width: 6px !important;     /* Short tick that stays between the vertical line and the tab */
+  height: 1px !important;
+  background-color: color-mix(in srgb, currentColor 28%, transparent) !important;
+  pointer-events: none !important;
+}
+
+/* Hide tick on indented child tabs so they don't leave floating dashes */
+tab-group .tabbrowser-tab[data-tree-level]:not([data-tree-level="0"])::before {
+  display: none !important;
+}
+
+/* Connect the first child row of a nested tree to the parent's vertical line */
+tab-group .tabbrowser-tab[data-tree-level="0"] + .tabbrowser-tab[data-tree-level="1"]::after,
+tab-group .tabbrowser-tab[data-tree-level="1"] + .tabbrowser-tab[data-tree-level="2"]::after,
+tab-group .tabbrowser-tab[data-tree-level="2"] + .tabbrowser-tab[data-tree-level="3"]::after,
+tab-group .tabbrowser-tab[data-tree-level="3"] + .tabbrowser-tab[data-tree-level="4"]::after,
+tab-group .tabbrowser-tab[data-tree-level="4"] + .tabbrowser-tab[data-tree-level="5"]::after,
+tab-group .tabbrowser-tab[data-tree-level="5"] + .tabbrowser-tab[data-tree-level="6"]::after,
+tab-group .tabbrowser-tab[data-tree-level="6"] + .tabbrowser-tab[data-tree-level="7"]::after,
+tab-group .tabbrowser-tab[data-tree-level="7"] + .tabbrowser-tab[data-tree-level="8"]::after,
+tab-group .tabbrowser-tab[data-tree-level="8"] + .tabbrowser-tab[data-tree-level="9"]::after,
+tab-group .tabbrowser-tab[data-tree-level="9"] + .tabbrowser-tab[data-tree-level="10"]::after {
+  content: "" !important;
+  position: absolute !important;
+  box-sizing: border-box !important;
+  top: 0 !important;
+  left: calc(-1 * var(--tree-indent-unit, 16px)) !important;
+  width: var(--tree-indent-unit, 16px) !important;
+  height: 50% !important;
+  border-inline-start: 1px solid var(--tab-group-color, color-mix(in srgb, currentColor 28%, transparent)) !important;
+  border-block-end: 1px solid var(--tab-group-color, color-mix(in srgb, currentColor 28%, transparent)) !important;
+  pointer-events: none !important;
+}
