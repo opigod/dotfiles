@@ -1,5 +1,4 @@
 [Desktop Entry]
-Hidden=true
 Type=Application
 Name=Xtreme Download Manager
 Exec=/opt/xdm-app/bin/xdm-app --minimized

@@ -15,3 +15,7 @@ hypr/.dms-backups/
 # Local fish state and generated completions
 fish/fish_variables
 fish/completions/bun.fish
+
+# Hyprland xBRZ zoom plugin build artifact
+hypr/plugins/zoom-xbrz/zoom-xbrz.so
+hypr/plugins/zoom-xbrz/src/shader_data.hpp

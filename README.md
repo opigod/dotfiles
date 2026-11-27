@@ -7,8 +7,9 @@ the Bibata cursor theme.
 Most directories are symlinked into the live config, so editing a file here
 changes the running desktop immediately.
 
-The old KineticWE + Noctalia session is still installed and its configs remain
-tracked in this repo as a legacy fallback; see [Legacy KineticWE](#legacy-kineticwe).
+KineticWE, Noctalia, and the KDE Plasma packages were removed on 2026-11-20.
+Their configs remain in this repo as an archive only; Hyprland + DMS is the only
+session. See [Archived KineticWE](#archived-kineticwe).
 
 ## Install
 
@@ -24,11 +25,10 @@ cd ~/dotfiles
 - keeps existing files by default, and with `--force` moves them to
   `<path>.bak.<timestamp>` before replacing them;
 - installs the cursor theme with `sudo` (it writes to `/usr/share/icons`);
-- offers Firefox Nightly as an optional extra during an interactive run;
 - activates the tracked pre-commit guard, which rejects staged API keys,
   tokens, and passwords (empty placeholders are fine);
-- never touches `~/.config/opencode/service.json`, `~/.config/dms/plugin_settings.json`,
-  or the live Noctalia state.
+- never touches `~/.config/opencode/service.json` or
+  `~/.config/dms/plugin_settings.json`.
 
 Useful flags: `--dry-run`, `--yes`, `--force`, `--skip-cursor`,
 `--skip-opencode`. See `./install.sh --help`.
@@ -46,44 +46,16 @@ Useful flags: `--dry-run`, `--yes`, `--force`, `--skip-cursor`,
 | `xsettingsd/` | `~/.config/xsettingsd` | symlink |
 | `environment.d/90-dms.conf` | `~/.config/environment.d/90-dms.conf` | file symlink |
 | `mimeapps.list` | `~/.config/mimeapps.list` | file symlink |
-| `kineticwe/` | `~/.config/kineticwe` | symlink (legacy) |
 | `nvim/` | `~/.config/nvim` | symlink |
 | `zed-stuff/zed/` | `~/.config/zed` | symlink |
 | `zed-stuff/vesper-blur/` | `~/.local/share/zed/extensions/installed/vesper-blur` | symlink |
 | `Bibata-Modern-Ice/` | `/usr/share/icons/Bibata-Modern-Ice` | copy (needs root) |
-| `noctalia-full-config.toml` | `~/.config/noctalia-kwe/noctalia-full-config.toml` | copy (legacy) |
-| `kineticwe/lsfg-vk/conf.toml` | `~/.config/lsfg-vk/conf.toml` | copy |
 | `opencode/cli.json` | `~/.config/opencode/cli.json` | symlink |
 | `opencode/opencode.json` | `~/.config/opencode/opencode.json` | symlink |
 | `opencode/plugins/current-session-cost/` | `~/opencode-plugins/current-session-cost` | symlink |
 
 Log out and back in after installing so Hyprland, DMS, and Zed reload the
 config. OpenCode reads its config when it next starts.
-
-## Firefox Nightly (optional)
-
-During an interactive run, `./install.sh` asks whether to install Mozilla's
-official Nightly tarball into `/opt/firefox-nightly`, writes
-`/usr/share/applications/firefox-nightly.desktop`, and links
-`/usr/local/bin/firefox-nightly`. Answer `n` and Firefox is not touched. With
-`--yes` no question is asked: a missing install stays missing, while an
-existing one is still kept repaired.
-
-The install tree is chowned to the user because Nightly updates itself by
-writing next to the binary; a root-owned tree silently stays on the build it was
-installed from. The profile lives in `~/.config/mozilla/firefox`, so refreshing
-the install with `--force` keeps bookmarks, logins, and extensions — quit
-Nightly first.
-
-Manual equivalent:
-
-```sh
-sudo mkdir -p /opt/firefox-nightly
-curl -fL "https://download.mozilla.org/?product=firefox-nightly-latest-ssl&os=linux64&lang=en-US" |
-  sudo tar -xJf - -C /opt/firefox-nightly --strip-components=1
-sudo chown -R "$USER:" /opt/firefox-nightly
-sudo ln -sfn /opt/firefox-nightly/firefox /usr/local/bin/firefox-nightly
-```
 
 ## Manual deploy
 
@@ -93,8 +65,6 @@ If you prefer not to run the installer, run this from the repository root:
 mkdir -p ~/.config \
          ~/.config/environment.d \
          ~/.local/share/zed/extensions/installed \
-         ~/.config/noctalia-kwe \
-         ~/.config/lsfg-vk \
          ~/.config/opencode \
          ~/opencode-plugins
 
@@ -111,11 +81,6 @@ ln -sfn "$PWD/nvim" ~/.config/nvim
 ln -sfn "$PWD/zed-stuff/zed" ~/.config/zed
 ln -sfn "$PWD/zed-stuff/vesper-blur" \
   ~/.local/share/zed/extensions/installed/vesper-blur
-
-# legacy KineticWE/Noctalia
-ln -sfn "$PWD/kineticwe" ~/.config/kineticwe
-cp noctalia-full-config.toml ~/.config/noctalia-kwe/
-cp kineticwe/lsfg-vk/conf.toml ~/.config/lsfg-vk/conf.toml
 
 sudo cp -r Bibata-Modern-Ice /usr/share/icons/   # -r is required; needs root
 ```
@@ -168,31 +133,31 @@ git config core.hooksPath .githooks
 
 If it flags a false positive, bypass it once with `git commit --no-verify`.
 
-## Legacy KineticWE
+## Archived KineticWE
 
-KineticWE and Noctalia are no longer the default session, but the packages and
-their configs remain installed. The tracked files are kept so the fallback
-session still works:
+KineticWE, Noctalia, and KDE Plasma were removed on 2026-11-20. `install.sh` no
+longer links or copies any of them. The files are kept only as an archive:
 
-- `kineticwe/*.kwe` is written by Kinetic Settings and re-applied at session
-  start; `kineticwe/decoration.colors` is generated by a Noctalia theme
-  template. Hand edits to generated files can be overwritten.
-- `kineticwe/kdeglobals` is a machine-specific absolute symlink to
-  `~/.config/kdeglobals` and is gitignored.
-- Noctalia merges every `*.toml` in `~/.config/noctalia-kwe/` alphabetically,
-  then applies `~/.local/state/noctalia-kwe/settings.toml` as an override.
-  That state file is written by the Noctalia GUI and contains API keys, so
-  never copy it into this repository. On an existing install, `install.sh`
-  skips copying `noctalia-full-config.toml` unless you pass `--force`.
-- The output snapshots (`kineticweoutputconfig.json` and the live
-  `~/.config/kineticweoutputconfig.json`) are stale. Query the running
-  compositor instead: `kscreen-doctor -o` under KineticWE, `hyprctl monitors`
-  under Hyprland.
+- `kineticwe/*.kwe`, `decoration.colors`, `kglobalaccelrc`,
+  `kglobalshortcutsrc`, `kineticweoutputconfig.json`, `lsfg-vk/conf.toml`, and
+  `autostart-kwe-command-1.desktop` are snapshots from the old session.
+  `kdeglobals` is now a regular file, not the old absolute symlink; it remains
+  gitignored because it is machine-specific.
+- `noctalia-full-config.toml` is the old export.
+  `noctalia-full-config.live.toml` is a sanitized copy of the final live
+  Noctalia settings with both API keys redacted. Do not treat either as a
+  deployable config.
+- The output snapshots are stale. Query the running compositor with
+  `hyprctl monitors` instead of trusting `kineticweoutputconfig.json`.
 
 ## Notes
 
 - Zed settings and keymaps are JSONC, so comments and trailing commas are
   valid; strict JSON tools will reject them.
+- Waterfox (`waterfox-bin` from the CachyOS repo) is the default browser.
+  `install.sh` does not install or update browsers. Firefox Nightly was
+  removed from the repo and the machine; its profiles stay in
+  `~/.config/mozilla/firefox/` as a fallback.
 - DMS's Matugen hooks generate theme files such as
   `ghostty/themes/dankcolors`, `alacritty/dank-theme.toml`, and
   `zed-stuff/zed/themes/dank-zed-theme.json`. They are tracked for reference

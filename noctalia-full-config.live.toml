@@ -1,0 +1,226 @@
+# Sanitized copy of the live Noctalia settings from 2026-11-20.
+# API keys were redacted; this is an archive, not a deployed config.
+config_version = 16
+
+[audio]
+enable_overdrive = true
+
+[bar]
+order = [ "default" ]
+
+    [bar.default]
+    background_opacity = 0.89999997988343239
+    center = [
+        "temp",
+        "cpu",
+        "ram",
+        "divider_2",
+        "peak",
+        "bar",
+        "divider_2",
+        "workspaces",
+        "divider",
+        "clipboard",
+        "wallpaper",
+        "wallhaven",
+        "volume",
+        "notifications",
+        "tray",
+        "divider",
+        "indicator"
+    ]
+    end = [ "keyboard_layout", "privacy", "clock" ]
+    font_family = "JetBrainsMono Nerd Font"
+    margin_ends = 550
+    radius_top_left = 0
+    radius_top_right = 0
+    start = [ "active_window" ]
+
+[battery.device."/org/freedesktop/UPower/devices/battery_hidpp_battery_0"]
+warning_threshold = 20
+
+[control_center]
+hidden_tabs = [ "monitor", "screen-time" ]
+sidebar = "full"
+sidebar_section = "full"
+
+    [[control_center.shortcuts]]
+    type = "wifi"
+
+    [[control_center.shortcuts]]
+    type = "bluetooth"
+
+    [[control_center.shortcuts]]
+    type = "caffeine"
+
+    [[control_center.shortcuts]]
+    type = "power_profile"
+
+    [[control_center.shortcuts]]
+    type = "notification"
+
+    [[control_center.shortcuts]]
+    type = "keyboard_layout"
+
+[dock]
+auto_hide = true
+enabled = true
+icon_size = 24
+launcher_position = "start"
+reserve_space = false
+
+[location]
+auto_locate = true
+
+[lockscreen_widgets]
+enabled = false
+schema_version = 2
+widget_order = [ "lockscreen-login-box@Virtual-virtual-xdp-kde-vesktop", "lockscreen-login-box@DP-1" ]
+
+    [lockscreen_widgets.grid]
+    cell_size = 16
+    major_interval = 4
+    visible = true
+
+    [lockscreen_widgets.widget."lockscreen-login-box@DP-1"]
+    box_height = 196.0
+    box_width = 810.0
+    cx = 1280.0
+    cy = 1258.0
+    output = "DP-1"
+    placement_height = 1440.0
+    placement_width = 2560.0
+    rotation = 0.0
+    type = "login_box"
+
+        [lockscreen_widgets.widget."lockscreen-login-box@DP-1".settings]
+        background_color = "surface_container"
+        background_opacity = 0.88
+        background_radius = 12.0
+        center_password_text = false
+        input_opacity = 1.0
+        input_radius = 6.0
+        layout = "regular"
+        show_caps_lock = true
+        show_keyboard_layout = true
+        show_login_button = true
+        show_media = true
+        show_session_buttons = true
+        show_unlock_hint = true
+        show_weather = true
+
+    [lockscreen_widgets.widget."lockscreen-login-box@Virtual-virtual-xdp-kde-vesktop"]
+    box_height = 196.0
+    box_width = 810.0
+    cx = 960.0
+    cy = 898.0
+    output = "Virtual-virtual-xdp-kde-vesktop"
+    placement_height = 1080.0
+    placement_width = 1920.0
+    rotation = 0.0
+    type = "login_box"
+
+        [lockscreen_widgets.widget."lockscreen-login-box@Virtual-virtual-xdp-kde-vesktop".settings]
+        background_color = "surface_container"
+        background_opacity = 0.88
+        background_radius = 12.0
+        center_password_text = false
+        input_opacity = 1.0
+        input_radius = 6.0
+        layout = "regular"
+        show_caps_lock = true
+        show_keyboard_layout = true
+        show_login_button = true
+        show_media = true
+        show_session_buttons = true
+        show_unlock_hint = true
+        show_weather = true
+
+[plugin_settings."coder/deepseek_usage"]
+api_key = "REDACTED"
+panel_open_near_click = true
+
+[plugin_settings."noctalia/wallhaven"]
+api_key = "REDACTED"
+
+[plugins]
+enabled = [
+    "icefish/phone-connect",
+    "mahmoudomiesh/network-monitor",
+    "noctalia/wallhaven",
+    "alpzy/deepseek-peak",
+    "coder/deepseek_usage"
+]
+
+[shell]
+corner_radius_scale = 2.0
+font_family = "JetBrainsMono Nerd Font"
+polkit_agent = true
+
+    [shell.panel]
+    clipboard_placement = "attached"
+    launcher_placement = "attached"
+    list_item_background = true
+    open_near_click_clipboard = true
+    open_near_click_control_center = true
+    polkit_placement = "attached"
+    transparency_mode = "glass"
+
+[theme]
+builtin = "Rosé Pine"
+community_palette = "Rose Pine Alt"
+mode = "dark"
+source = "wallpaper"
+wallpaper_scheme = "m3-rainbow"
+
+    [theme.templates]
+    builtin_ids = [ "cava", "gtk3", "gtk4", "kcolorscheme", "kineticwe", "qt" ]
+    community_ids = [ "heroiclauncher", "zellij", "snappy-switcher" ]
+
+[wallpaper.default]
+path = "/home/opi/Pictures/wallhaven-kwlk51.jpg"
+
+[wallpaper.last]
+path = "/home/opi/Pictures/wallhaven-kwlk51.jpg"
+
+[wallpaper.monitors.DP-1]
+path = "/home/opi/Pictures/wallhaven-kwlk51.jpg"
+
+[widget.bar]
+type = "coder/deepseek_usage:bar"
+
+[widget.battery]
+device = "/org/freedesktop/UPower/devices/battery_hidpp_battery_0"
+
+[widget.divider]
+interactive = false
+scale = 1.5
+text = "/"
+type = "text"
+
+[widget.divider_2]
+interactive = false
+scale = 1.5
+text = "\\"
+type = "text"
+
+[widget.indicator]
+type = "mahmoudomiesh/network-monitor:indicator"
+
+[widget.peak]
+type = "alpzy/deepseek-peak:peak"
+
+[widget.tray]
+drawer = true
+
+[widget.volume]
+show_label = false
+
+[widget.wallhaven]
+type = "noctalia/wallhaven:wallhaven"
+
+[widget.workspaces]
+anchor = true
+empty_color = "outline_variant"
+labels_only_when_occupied = true
+occupied_color = "primary"

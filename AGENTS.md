@@ -16,9 +16,10 @@ this file, trust the live system and update this document.
   **DMS 2.1.2** (Dux Modular Shell, package `dux-shell`), **fish 4.9.3**,
   **Ghostty 1.4.0** (default terminal), **Alacritty 0.17.0**, **AstroNvim v6**,
   **Zed 1.27.0**, **OpenCode 2.3.2**.
-- The previous **KineticWE + Noctalia** session is still installed and its
-  configs remain tracked as a legacy fallback (see §4.12–4.13). The current
-  session is Hyprland + DMS; do not assume KineticWE files are live.
+- **KineticWE, Noctalia, and KDE Plasma were removed on 2026-11-20.** Their
+  configs remain in `kineticwe/` and `noctalia-full-config*.toml` as an archive
+  only; `install.sh` no longer links or copies them. Hyprland + DMS is the only
+  session.
 - Git remote: `https://github.com/opigod/dotfiles.git`, branch `main`.
 - Config-only repo: **no build system, no tests, no CI.** The only package
   manifest is the private local OpenCode TUI plugin in
@@ -51,12 +52,13 @@ Do not revert, stash, or reformat any of these unless the user explicitly asks.
 
 1. **Check `git status` before editing.** Do not discard user work.
 2. **Never commit secrets.** Secret-bearing paths on this machine:
-   `~/.config/dms/plugin_settings.json` (Wallhaven API key),
-   `~/.config/opencode/service.json` (OpenCode service password), and the
-   legacy `~/.local/state/noctalia-kwe/settings.toml` (plugin API keys). Never
-   copy them into the repo, print them, diff them, or quote secret values. The
+   `~/.config/dms/plugin_settings.json` (Wallhaven API key) and
+   `~/.config/opencode/service.json` (OpenCode service password). Never copy
+   them into the repo, print them, diff them, or quote secret values. The
    repo's `dms/plugin_settings.json` is gitignored but still carries the live
-   Wallhaven key: never stage it, and never paste its contents into chat.
+   Wallhaven key: never stage it, and never paste its contents into chat. The
+   removed Noctalia state was archived as `noctalia-full-config.live.toml`
+   with both API keys replaced by `REDACTED`.
 3. **Most directories here are symlinked into live config.** Editing a repo
    file changes the running desktop immediately. There is no deploy step for
    `hypr/`, `dms/`, `alacritty/`, `fish/`, `autostart/`, `xsettingsd/`,
@@ -67,10 +69,10 @@ Do not revert, stash, or reformat any of these unless the user explicitly asks.
    `hypr/dms/binds.lua`, `alacritty/dank-theme.toml`,
    `ghostty/themes/dankcolors`, and `zed-stuff/zed/themes/dank-zed-theme.json`.
    Prefer the DMS GUI / `dms` CLI workflow, or warn that the next theme or
-   settings change may overwrite hand edits. KineticWE `.kwe` files and
-   `kineticwe/decoration.colors` are likewise generated.
-5. **Do not run `git clean`.** It would delete the ignored live symlink
-   `kineticwe/kdeglobals` and the ignored DMS runtime files.
+   settings change may overwrite hand edits. The archived KineticWE `.kwe`
+   files and `kineticwe/decoration.colors` are snapshots; do not edit them.
+5. **Do not run `git clean`.** It would delete the gitignored
+   `kineticwe/kdeglobals` archive and the ignored DMS runtime files.
 6. **Do not invent install/build commands.** This repo has none, and the
    OpenCode plugin is loaded from TSX without a build step. Safe checks are in
    §8.
@@ -107,10 +109,21 @@ Do not revert, stash, or reformat any of these unless the user explicitly asks.
 │   ├── cursor.theme
 │   └── cursors/                   # 145 entries (56 files + 89 alias symlinks)
 ├── hypr/                           # Hyprland + DMS config (live)
-│   ├── hyprland.lua                # 91 lines, hand-edited base config
+│   ├── hyprland.lua                # 92 lines, hand-edited base config
+│   ├── zoom.lua                    # 55 lines, native KDE-style wheel zoom
+│   ├── plugins/
+│   │   └── zoom-xbrz/
+│   │       ├── Makefile
+│   │       ├── README.md           # vendored repo note
+│   │       ├── shaders/
+│   │       │   └── kineticwe_upscaler.frag # 339 lines, xBRZ shader
+│   │       ├── tools/embed_shader.py
+│   │       ├── src/plugin.cpp      # 228 lines, zoom blit hooks
+│   │       ├── src/shader_data.hpp # IGNORED generated embed
+│   │       └── zoom-xbrz.so        # IGNORED build artifact
 │   ├── dms/
 │   │   ├── binds.lua               # 203 lines, generated stock DMS keybinds
-│   │   ├── binds-user.lua          # 6 lines, user keybind overrides
+│   │   ├── binds-user.lua          # 13 lines, user keybind overrides
 │   │   ├── colors.lua              # 42 lines, generated Matugen colors
 │   │   ├── cursor.lua              # 1 line, generated placeholder
 │   │   ├── input.lua               # 16 lines, generated input settings
@@ -142,7 +155,7 @@ Do not revert, stash, or reformat any of these unless the user explicitly asks.
 │   └── xdm-app.desktop             # Hidden=true, Xtreme Download Manager
 ├── xsettingsd/
 │   └── xsettingsd.conf             # 17 lines, GTK/X cursor/font/theme settings
-├── mimeapps.list                   # 46 lines, default applications
+├── mimeapps.list                   # 106 lines, default applications
 ├── ghostty/
 │   ├── config                      # 34 lines, active Ghostty config
 │   ├── config.ghostty              # 0 bytes; live values come from config
@@ -151,7 +164,7 @@ Do not revert, stash, or reformat any of these unless the user explicitly asks.
 │       ├── cursor_smear.glsl       # 173 lines, hexagonal cursor trail
 │       ├── sonic_boom_cursor.glsl  # 148 lines, ripple on cursor shape change
 │       └── cursor_glow.glsl        # 29 lines, purple cursor glow
-├── kineticwe/                      # LEGACY KineticWE session
+├── kineticwe/                      # ARCHIVED KineticWE configs (not deployed)
 │   ├── kineticwe.kwe               # 142 lines, main compositor settings
 │   ├── appearance.kwe              # 5 lines, cursor size/theme + icon theme
 │   ├── custom-keybinds.kwe         # 11 lines, custom app/command actions
@@ -162,7 +175,8 @@ Do not revert, stash, or reformat any of these unless the user explicitly asks.
 │   ├── rules.kwe                   # 4 lines, window rules (currently none)
 │   ├── kineticweoutputconfig.json  # 160 lines, output snapshot (stale)
 │   ├── decoration.colors           # 11 lines, generated titlebar palette
-│   ├── kdeglobals                  # ABSOLUTE SYMLINK -> ~/.config/kdeglobals
+│   ├── kdeglobals                  # regular file, gitignored, archive snapshot
+│   ├── autostart-kwe-command-1.desktop # archived autostart entry
 │   └── lsfg-vk/conf.toml           # 25 lines, Lossless Scaling frame-gen
 ├── nvim/                           # AstroNvim v6 user config
 │   ├── init.lua                    # 28 lines, lazy.nvim bootstrap
@@ -202,13 +216,14 @@ Do not revert, stash, or reformat any of these unless the user explicitly asks.
 │   └── vesper-blur/                # Zed extension, symlinked into extensions dir
 │       ├── extension.toml          # 23 lines, extension manifest v0.1.1
 │       └── themes/vesper-blur.json # 296 lines, "Vesper Blur" dark theme
-└── noctalia-full-config.toml       # 866 lines, legacy Noctalia export
+├── noctalia-full-config.toml       # 866 lines, archived Noctalia export
+└── noctalia-full-config.live.toml  # sanitized final live settings (API keys redacted)
 ```
 
-`kineticwe/kdeglobals` is intentionally untracked (see `.gitignore`) and is the
-only symlink inside the repo. OpenCode uses file and directory symlinks outside
-the repo; see §3. All other live deployment uses directory symlinks or copies
-described in §3.
+`kineticwe/kdeglobals` is intentionally untracked (see `.gitignore`) and is now
+a regular file, not a symlink. There are no remaining symlinks inside the repo;
+OpenCode uses file and directory symlinks outside the repo; see §3. All other
+live deployment uses directory symlinks or copies described in §3.
 
 ---
 
@@ -231,11 +246,6 @@ described in §3.
 | `zed-stuff/zed/` | `~/.config/zed` | directory symlink | active |
 | `zed-stuff/vesper-blur/` | `~/.local/share/zed/extensions/installed/vesper-blur` | directory symlink | active |
 | `Bibata-Modern-Ice/` | `/usr/share/icons/Bibata-Modern-Ice` | copy | active |
-| `kineticwe/` | `~/.config/kineticwe` | directory symlink | **legacy** |
-| `noctalia-full-config.toml` | `~/.config/noctalia-kwe/noctalia-full-config.toml` | copy | **not deployed**; `~/.config/noctalia-kwe/` is empty |
-| `kineticwe/kineticweoutputconfig.json` | `~/.config/kineticweoutputconfig.json` | separate copy | stale; use `hyprctl monitors` |
-| `kineticwe/lsfg-vk/conf.toml` | `~/.config/lsfg-vk/conf.toml` | separate copy | identical, not symlinked |
-| `kineticwe/kdeglobals` | `~/.config/kdeglobals` | absolute symlink, gitignored | active |
 | `opencode/cli.json` | `~/.config/opencode/cli.json` | file symlink | active |
 | `opencode/opencode.json` | `~/.config/opencode/opencode.json` | file symlink | active |
 | `opencode/plugins/current-session-cost/` | `~/opencode-plugins/current-session-cost` | directory symlink | active |
@@ -249,21 +259,20 @@ Because the main config dirs and OpenCode links are symlinks, **editing the
 repo edits the live config**. Conversely, apps that rewrite their configs
 rewrite the repo.
 
-The live Noctalia settings (legacy session only) are
-`~/.local/state/noctalia-kwe/settings.toml` (override layer), **not** the
-repo's `noctalia-full-config.toml` export.
+`kineticwe/` and `noctalia-full-config*.toml` are **archive only**: no live
+paths remain, and `install.sh` does not deploy them. `kineticwe/kdeglobals` is
+now a regular gitignored file, not a symlink.
 
 ### 3.2 Fresh-machine deployment
 
 Run `./install.sh` from the repo root. It performs the steps below, keeps
 existing targets unless `--force` is given, and backs up anything it replaces as
-`<path>.bak.<timestamp>`. Interactive runs offer Firefox Nightly (§6);
-`--yes` skips that offer. Manual equivalent:
+`<path>.bak.<timestamp>`. Manual equivalent:
 
 ```sh
 mkdir -p ~/.config ~/.config/environment.d \
   ~/.local/share/zed/extensions/installed \
-  ~/.config/noctalia-kwe ~/.config/lsfg-vk ~/.config/opencode ~/opencode-plugins
+  ~/.config/opencode ~/opencode-plugins
 
 ln -sfn "$PWD/hypr" ~/.config/hypr
 ln -sfn "$PWD/dms" ~/.config/dms
@@ -280,11 +289,6 @@ ln -sfn "$PWD/zed-stuff/vesper-blur" ~/.local/share/zed/extensions/installed/ves
 ln -sfn "$PWD/opencode/cli.json" ~/.config/opencode/cli.json
 ln -sfn "$PWD/opencode/opencode.json" ~/.config/opencode/opencode.json
 ln -sfn "$PWD/opencode/plugins/current-session-cost" ~/opencode-plugins/current-session-cost
-
-# legacy KineticWE/Noctalia
-ln -sfn "$PWD/kineticwe" ~/.config/kineticwe
-cp noctalia-full-config.toml ~/.config/noctalia-kwe/
-cp kineticwe/lsfg-vk/conf.toml ~/.config/lsfg-vk/conf.toml
 
 sudo cp -r Bibata-Modern-Ice /usr/share/icons/   # -r is required
 ```
@@ -305,12 +309,8 @@ Notes:
   commits and DMS re-downloads plugins.
 - `dms/plugin_settings.json` is machine-local and contains the Wallhaven API
   key. Never copy it into the repo; on a fresh install DMS creates it.
-- Noctalia merges **every `*.toml` in `~/.config/noctalia-kwe/` alphabetically**,
-  then applies `~/.local/state/noctalia-kwe/settings.toml` as an override. A
-  copied full-config export therefore works as a base layer, but GUI changes
-  stored in the state override can mask values from it. `install.sh` skips the
-  copy when the state file already exists unless `--force` is given.
-- The LSFG config is copied, not linked, to `~/.config/lsfg-vk/conf.toml`.
+- Noctalia and KineticWE are no longer deployed; `install.sh` ignores
+  `kineticwe/`, `noctalia-full-config*.toml`, and `kineticwe/lsfg-vk/`.
 - OpenCode's `service.json` is machine-local and contains a password. It is
   deliberately absent from the repo; do not overwrite it when deploying.
 - The `cli.json` entry for `current-session-cost` uses the live path
@@ -329,28 +329,23 @@ Notes:
 ### 4.1 Root files
 
 - **`README.md`** — install/deploy instructions, the repo→live map, DMS notes,
-  the Hyprland config split, and the legacy KineticWE section.
-- **`install.sh`** — idempotent installer. Links the new Hyprland/DMS, terminal,
+  the Hyprland config split, and the archived KineticWE section.
+- **`install.sh`** — idempotent installer. Links the Hyprland/DMS, terminal,
   fish, autostart, xsettingsd, environment and MIME paths, plus the older
-  Ghostty/Nvim/Zed/OpenCode/KineticWE links; copies the Noctalia/LSFG files and
-  cursor theme; backs up replaced targets; skips the Noctalia base config when
-  live state exists (unless `--force`), and never touches `service.json`,
-  `dms/plugin_settings.json`, or the Noctalia state file. It also offers Firefox
-  Nightly during an interactive run: Mozilla's tarball goes into
-  `/opt/firefox-nightly`, the tree is chowned to the user so the built-in
-  updater can write, the `/usr/share/applications/firefox-nightly.desktop`
-  launcher is written, and `/usr/local/bin/firefox-nightly` points at it; an
-  existing tree is maintained without asking, and a dangling link is repaired.
-  `--yes` skips the offer. Flags: `--dry-run`, `--yes`, `--force`,
-  `--skip-cursor`, `--skip-opencode`.
+  Ghostty/Nvim/Zed/OpenCode links; copies the cursor theme; backs up replaced
+  targets; and never touches `service.json` or `dms/plugin_settings.json`. It
+  no longer links or copies KineticWE/Noctalia/LSFG, and it does not install a
+  browser. Flags: `--dry-run`, `--yes`, `--force`, `--skip-cursor`,
+  `--skip-opencode`.
 - **`.gitignore`** — ignores `AGENTS.md`, `opencode/AGENTS.md`,
   `kineticwe/kdeglobals`, the DMS secret/runtime files
   (`dms/plugin_settings.json`, `dms/plugins/`, `dms/.firstlaunch`,
   `dms/.changelog-2.1`), `hypr/.dms-backups/`, `fish/fish_variables`, and the
   generated `fish/completions/bun.fish`.
-- **`noctalia-full-config.toml`** — 866-line legacy export of Noctalia settings
-  (an old snapshot; no `config_version` field). Machine-readable section index
-  in §4.13. Contains no API keys.
+- **`noctalia-full-config.toml`** — 866-line archived export of Noctalia
+  settings (an old snapshot; no `config_version` field). Machine-readable
+  section index in §4.13. Contains no API keys. **`noctalia-full-config.live.toml`**
+  is the sanitized final live settings copy; both API keys are `REDACTED`.
 - **`AGENTS.md`** — this document.
 
 ### 4.2 `hypr/` — Hyprland + DMS
@@ -358,7 +353,7 @@ Notes:
 Hyprland loads `hyprland.lua` first, then requires the generated modules at the
 bottom. Later files win, so values in `hypr/dms/*.lua` override the base config.
 
-`hyprland.lua` (91 lines, hand-edited):
+`hyprland.lua` (92 lines, hand-edited):
 
 - `hl.on("hyprland.start", ...)` updates the systemd/dbus environment and starts
   `hyprland-session.target` unless `HYPRLAND_NO_SD_TARGET` is set.
@@ -373,7 +368,8 @@ bottom. Later files win, so values in `hypr/dms/*.lua` override the base config.
   Steam toasts, Firefox PiP, Zoom, and no-animation rules for `quickshell` and
   `dms:*`.
 - Ends with `require("dms.colors")`, `outputs`, `layout`, `cursor`, `input`,
-  `binds`, `binds-user`, `windowrules`.
+  `binds`, `binds-user`, `windowrules`, and `zoom` (last, so it overrides
+  stock binds).
 
 `hypr/dms/binds.lua` (203 lines, **generated stock**): DMS keybinds, including
 `SUPER+T`/`SUPER+Return` → Ghostty, `SUPER+Space` → spotlight, `SUPER+V` →
@@ -386,8 +382,35 @@ workspace cycling, `SUPER+S` scratchpad, media/brightness keys via `dms ipc`,
 `SUPER+ALT+L` lock. DMS setup replaces this file; put personal changes in
 `binds-user.lua`.
 
-`hypr/dms/binds-user.lua` (6 lines): unbinds `SUPER+SHIFT+Tab` and binds it to
-`dms ipc call wallhavenCarousel toggle`. DMS never overwrites this file.
+`hypr/dms/binds-user.lua` (13 lines): rebinds `SUPER+SHIFT+Tab` to
+`dms ipc call wallhavenCarousel toggle` and unbinds the stock Print/`SUPER+CTRL`
+window-move chords, including `SUPER+CTRL+mouse_up/down` (freed for the zoom
+binds). DMS never overwrites this file, but saving in the DMS keybind editor
+keeps only `hl.bind`/`hl.unbind` lines.
+
+`hypr/zoom.lua` (55 lines, required last from `hyprland.lua`): KDE/KineticWE-style
+screen magnifier on `SUPER+CTRL+mouse_up` (zoom in) and
+`SUPER+CTRL+mouse_down` (zoom out). Drives the native `cursor:zoom_factor` in
+1.2x steps (KineticWE's `ZoomFactor` default) clamped to 1-10, with
+`zoom_rigid = true` and `zoom_detached_camera = false` so the pointer stays
+centered and the view follows it. Also sets `binds:scroll_event_delay` to 0
+(KineticWE has no wheel-bind cooldown): the default 300 ms delay not only
+throttled zoom, it also returned `passEvent` for every skipped notch and let
+the wheel reach the focused app, scrolling or browser-zooming it. At 0 every
+notch is consumed by the zoom bind. The `zoomFactor` animation is overridden to
+speed 1.8 (~180 ms = KWin's 150 ms * 1.2) instead of inheriting the slow global
+speed 8. Loads
+`hypr/plugins/zoom-xbrz/zoom-xbrz.so` through `hl.plugin.load` when the build
+artifact exists. The plugin is a vendored copy of
+<https://github.com/opigod/hyprland-zoom-xbrz>; it hooks `applyZoomTransform`
+plus the color-managed `renderTextureInternal` and plain
+`renderTexturePrimitive` final blits. Its xBRZ shader (KWin's 339-line shader,
+the same file KineticWE ships) is embedded at build time by
+`plugins/zoom-xbrz/tools/embed_shader.py`, so there is no runtime shader path.
+The `.so` and generated `src/shader_data.hpp` are ignored and must be rebuilt
+after each Hyprland update; without the `.so` zoom falls back to native
+bilinear. No reset key: scrolling out stops at 1x. If DMS setup ever rewrites
+`hyprland.lua`, re-add `require("zoom")`.
 
 `hypr/dms/colors.lua` (42 lines, generated by DMS Matugen): active border
 `rgb(c2c8c5)`, inactive `rgb(8d928f)`, group/groupbar colors, and optional glow/
@@ -478,10 +501,10 @@ generated palette.
   `Breeze-Round-Chameleon Dark Icons`, cursor `Bibata-Modern-Ice` size 16, font
   `JetBrainsMono Nerd Font 10`, DPI 98304, decoration layout
   `icon:minimize,maximize,close`.
-- `mimeapps.list` (46 lines): defaults include Zen for web/HTML, Dolphin for
-  directories, Gwenview for images, mpv for video, Zed for `text/plain`, Ark
-  for archives, and OpenCode/OpenChamber URL schemes. **`xdg-mime` saves with
-  temp file + rename**, so a default-change can replace the symlink with a
+- `mimeapps.list` (106 lines): defaults include Waterfox for web/HTML, Dolphin
+  for directories, Gwenview for images, mpv for video, Zed for `text/plain`,
+  Ark for archives, and OpenCode/OpenChamber URL schemes. **`xdg-mime` saves
+  with temp file + rename**, so a default-change can replace the symlink with a
   regular file; check `test -L ~/.config/mimeapps.list` afterwards and re-link
   if needed.
 
@@ -668,11 +691,12 @@ It also sets `disabled_providers: ["unrestricted"]` (user change).
 `~/.config/opencode/service.json` is **not** in the repo. It contains a service
 password and stays machine-local. `cli.json.bak` is also untracked.
 
-### 4.12 `kineticwe/` — legacy KineticWE session
+### 4.12 `kineticwe/` — archived KineticWE session
 
-Still installed (`kineticwe 2:0.2.0-1.202611101712`, `kineticwe-noctalia`,
-`kineticwe-greeter`, `kineticwe-keyring`), and `kineticwe.desktop` remains in
-`/usr/share/wayland-sessions/`. It is not the current session.
+**Removed 2026-11-20.** The `kineticwe`, `kineticwe-noctalia`,
+`kineticwe-greeter`, and `kineticwe-keyring` packages were removed, along with
+`kineticwe.desktop` and the KDE/Plasma packages. This directory is an archive of
+the old configs; no live path, session entry, or service remains.
 
 `kineticwe.kwe` (142 lines) — main compositor settings:
 
@@ -751,28 +775,29 @@ zoom (235).
 `kinetic-settings.kwe` (3 lines): `[PointingDevices] Mouse=event8`.
 `rules.kwe` (4 lines): `count=0`, `rules=` — no window rules.
 
-`kineticweoutputconfig.json` (160 lines): stale output snapshot (DP-1
+`kineticweoutputconfig.json` (160 lines): stale archive snapshot (DP-1
 2560×1440 CVT @240, HDR true, VRR Always, UUID `ce490dda…`, plus a stale virtual
-output). The separate live `~/.config/kineticweoutputconfig.json` is also stale
-(HDR false, VRR Never, old UUID). Neither is authoritative: under KineticWE use
-`kscreen-doctor -o`; under Hyprland use `hyprctl monitors`.
+output). The live `~/.config/kineticweoutputconfig.json` was removed. Under
+Hyprland, `hyprctl monitors` is authoritative.
 
 `decoration.colors` (11 lines): generated titlebar palette (dark frame
 `#131313`, titlebar `#1f1f1f`, foreground `#e2e2e2`, outline `#474747`).
-Noctalia's KineticWE template writes it.
+Noctalia's KineticWE template wrote it before removal.
 
-`kdeglobals` — live symlink, untracked: points to `/home/opi/.config/kdeglobals`
-(4826 bytes). Contains the active KDE color scheme (`ColorScheme=noctalia`,
-accent `137,103,179`), fonts `JetBrainsMono Nerd Font 10`, cursor
-`Bibata-Modern-Ice` size 16, icon theme `Breeze-Round-Chameleon Dark Icons`,
-animation factor 0.25, and the terminal command `/usr/bin/ghostty
---gtk-single-instance=true`. Never commit it.
+`kdeglobals` — regular file, gitignored, 4826 bytes: a copy of the final live
+KDE globals made before `~/.config/kdeglobals` was removed. It is archive data
+only, not a deployed config. Never commit it.
 
 `lsfg-vk/conf.toml` (25 lines): Lossless Scaling frame generation,
 `version = 2`; global `allow_fp16 = true`, `log_level = "info"`; profiles for
 vkcube/vkcubepp (4× FG) and `GenshinImpact.exe` (2× FG).
 
-### 4.13 `noctalia-full-config.toml` (866 lines) — legacy Noctalia export
+### 4.13 `noctalia-full-config.toml` (866 lines) — archived Noctalia export
+
+`noctalia-full-config.live.toml` is a sanitized copy of the final live
+`~/.local/state/noctalia-kwe/settings.toml`; its two `api_key` values are
+`REDACTED`. The live Noctalia state was deleted on 2026-11-20. The section
+index below describes the older `noctalia-full-config.toml` export.
 
 Line anchors; use these instead of grepping:
 
@@ -836,9 +861,8 @@ Key values in the repo snapshot: bar top, 34 px, radius 12, margins 600,
 lock screen enabled with fingerprint; idle lock 600 s; plugins official +
 community; theme source `wallpaper`, builtin `Rosé Pine`, community palette
 `Rose Pine Alt`, wallpaper scheme `m3-rainbow`; wallpaper automation off;
-weather metric. The **live** Noctalia state (legacy session) enables extra
-plugins, a different bar, wallpaper `~/Pictures/wallhaven-kwlk51.jpg`,
-`config_version = 16`, and contains API keys — never copy it into the repo.
+weather metric. The old live Noctalia state was removed on 2026-11-20; its
+sanitized final copy is `noctalia-full-config.live.toml`.
 
 ---
 
@@ -848,17 +872,17 @@ plugins, a different bar, wallpaper `~/Pictures/wallhaven-kwlk51.jpg`,
   `hypr/dms/layout.lua` blur passes 2) + Ghostty `background-opacity=0.8` /
   `background-blur=true` / `background-opacity-cells=true` + Zed `Vesper Blur`
   `background.appearance=blurred` + DMS popup/bar transparency. Changing one
-  layer affects the look of the others. KineticWE's old `ForceBlurAll=true`
-  only matters in the legacy session.
-- **Font:** `JetBrainsMono Nerd Font` is used by Ghostty, Zed, xsettingsd, KDE
-  (`kdeglobals`), KineticWE titlebars, and the legacy Noctalia bar. DMS does
-  not pin a font in `settings.json`; it follows the Matugen/theme defaults.
+  layer affects the look of the others. KineticWE's archived `ForceBlurAll=true`
+  is historical only.
+- **Font:** `JetBrainsMono Nerd Font` is used by Ghostty, Zed, xsettingsd, and
+  the current GTK settings. DMS does not pin a font in `settings.json`; it
+  follows the Matugen/theme defaults.
 - **Cursor:** `Bibata-Modern-Ice` at size 16 is set in `dms/settings.json`
-  (`cursorSettings`), `xsettingsd/xsettingsd.conf`, `kdeglobals [KDE]`, and the
-  legacy KineticWE `appearance.kwe`/`kineticwe.kwe [Mouse]`.
+  (`cursorSettings`), `xsettingsd/xsettingsd.conf`, and
+  `~/.config/gtk-3.0/settings.ini`.
 - **Keyboard layouts:** US/Czech with `grp:alt_shift_toggle` in
   `hypr/dms/input.lua` and `dms/settings.json` (`keyboardLayouts`,
-  `keyboardOptions`); the legacy KineticWE layout uses `Meta+Alt+K/L`.
+  `keyboardOptions`).
 - **Displays:** current runtime is one output, `DP-1`, 2560×1440@240, scale 1,
   10-bit, VRR on, position `0x0`, UUID-independent in Hyprland. The DMS bar
   reserves 42 px at the top. `hypr/dms/outputs.lua` is generated; query
@@ -866,9 +890,7 @@ plugins, a different bar, wallpaper `~/Pictures/wallhaven-kwlk51.jpg`,
 - **Theme generation:** DMS Matugen writes `hypr/dms/colors.lua`,
   `alacritty/dank-theme.toml`, `ghostty/themes/dankcolors`,
   `zed-stuff/zed/themes/dank-zed-theme.json`, and GTK `dank-colors.css` files.
-  The old Noctalia outputs (`~/.config/gtk-*/noctalia.css`,
-  `~/.local/share/color-schemes/noctalia.colors`, Qt `noctalia.conf`) remain
-  from the legacy session and may be stale.
+  The old Noctalia GTK/KDE color outputs were removed on 2026-11-20.
 - **Terminal:** DMS writes `TERMINAL=ghostty` in
   `environment.d/90-dms.conf`; `SUPER+T`/`SUPER+Return` launch Ghostty.
   Alacritty is installed as an alternative and has its own config.
@@ -890,6 +912,8 @@ plugins, a different bar, wallpaper `~/Pictures/wallhaven-kwlk51.jpg`,
 |---|---|---|
 | Hyprland base options/animations/window rules | `hypr/hyprland.lua` | Loaded first; DMS modules override later |
 | Hyprland/DMS keybindings | `hypr/dms/binds-user.lua` | `binds.lua` is generated stock; DMS setup replaces it |
+| Hyprland desktop zoom | `hypr/zoom.lua` | Native `cursor:zoom_factor`; `SUPER+CTRL+wheel`, 1.2x steps, pointer centered |
+| xBRZ zoom upscaler | `hypr/plugins/zoom-xbrz/` | Plugin embeds the xBRZ shader; rebuild after Hyprland updates |
 | Hyprland gaps/border/rounding/blur | DMS GUI, or `hypr/dms/layout.lua` | Generated; GUI changes win |
 | Hyprland monitor mode/scale/VRR | DMS GUI, or `hypr/dms/outputs.lua` | Generated; verify with `hyprctl monitors` |
 | Hyprland colors | `hypr/dms/colors.lua` | Generated by Matugen; change wallpaper/theme instead |
@@ -902,10 +926,9 @@ plugins, a different bar, wallpaper `~/Pictures/wallhaven-kwlk51.jpg`,
 | Default applications | `mimeapps.list` | Re-link if `xdg-mime` replaces the symlink |
 | GTK/X cursor, font, theme | `xsettingsd/xsettingsd.conf` | Read by xsettingsd/XWayland apps |
 | Session environment | `environment.d/90-dms.conf` | DMS rewrites it; file symlink is safe |
-| Autostart entries | `autostart/*.desktop` | Both currently `Hidden=true` |
-| Cursor theme/size | DMS GUI, `xsettingsd`, `kdeglobals`, legacy `kineticwe/appearance.kwe` | Multiple places; keep in sync |
-| Noctalia bar/dock/widgets/theme (legacy) | `noctalia-full-config.toml` base + live state | GUI writes the state file; export to repo to persist |
-| Noctalia idle/lock (legacy) | `noctalia-full-config.toml` lines 246 / 294 | Live overrides may win |
+| Autostart entries | `autostart/*.desktop` | `xdm-app.desktop` is the only entry and is `Hidden=true` |
+| Cursor theme/size | DMS GUI, `xsettingsd`, `~/.config/gtk-3.0/settings.ini` | Keep in sync |
+| Archived Noctalia settings | `noctalia-full-config*.toml` | Archive only; not deployed |
 | Nvim plugins | `nvim/lua/plugins/*.lua` | Remove the `if true then return {} end` guard to activate |
 | Nvim core options/mappings | `nvim/lua/plugins/astrocore.lua` | Currently disabled template |
 | Nvim LSP/formatting | `nvim/lua/plugins/astrolsp.lua` + `none-ls.lua` | Disabled templates |
@@ -918,19 +941,17 @@ plugins, a different bar, wallpaper `~/Pictures/wallhaven-kwlk51.jpg`,
 | OpenCode server plugins | `opencode/opencode.json` | Server/TUI packages; `/cost` ledger comes from here |
 | Current-session cost widget | `opencode/plugins/current-session-cost/tui.tsx` | Read-only `/cost` ledger; no build step |
 | Commit-time secret guard | `.githooks/pre-commit` | Enabled by `install.sh`; scans staged files |
-| KineticWE gaps/layout/corner radius | `kineticwe/kineticwe.kwe` `[Tiling]` line 40 | Legacy; generated by Kinetic Settings |
-| KineticWE global blur | `kineticwe/kineticwe.kwe` `[Effect-blur]` line 14 | Legacy |
-| KineticWE output mode/HDR/VRR | `kscreen-doctor -o`; output JSON only as snapshot | Legacy session |
+| Archived KineticWE configs | `kineticwe/*.kwe` | Snapshots only; not deployed |
+| Display mode/HDR/VRR | `hyprctl monitors`; `hypr/dms/outputs.lua` | Hyprland is authoritative |
 
 ---
 
 ## 7. Gotchas / repo ↔ live drift (verified 2026-11-19)
 
-1. **The live session is Hyprland + DMS, not KineticWE + Noctalia.** Packages
-   for both are installed; `/usr/share/wayland-sessions/` contains
-   `hyprland.desktop`, `hyprland-uwsm.desktop`, `kineticwe.desktop`, and
-   `plasma.desktop`. Do not assume `kineticwe/` or
-   `noctalia-full-config.toml` is live.
+1. **The only live session is Hyprland + DMS.** KineticWE, Noctalia, and KDE
+   Plasma packages were removed on 2026-11-20; `/usr/share/wayland-sessions/`
+   no longer contains `kineticwe.desktop` or `plasma.desktop`. `kineticwe/` and
+   `noctalia-full-config*.toml` are archive only.
 2. **DMS uses atomic writes** for `dms/settings.json` and
    `dms/plugin_settings.json` (temp file + rename). `~/.config/dms` must stay a
    **directory symlink**; a file symlink would be replaced by a regular file on
@@ -968,36 +989,29 @@ plugins, a different bar, wallpaper `~/Pictures/wallhaven-kwlk51.jpg`,
     apply until a guard is removed.
 12. **`lazy-lock.json` is generated.** Use `:Lazy` to update; don't hand-edit
     commit hashes.
-13. **`kineticwe/kdeglobals` is an absolute symlink to
-    `~/.config/kdeglobals`** and is gitignored. It exists only on this machine.
-    Do not commit it, replace it with a regular file, or delete it with
-    `git clean`.
-14. **Both output-config JSONs are stale.** Under Hyprland, `hyprctl monitors`
-    is authoritative (`DP-1`, 2560×1440@240, scale 1, VRR on, 10-bit). The
-    KineticWE `kineticweoutputconfig.json` and the live
-    `~/.config/kineticweoutputconfig.json` disagree with each other; don't
-    mass-rename UUIDs or trust either JSON unless the user asks.
+13. **`kineticwe/kdeglobals` is a regular file**, gitignored, copied from the
+    final live `~/.config/kdeglobals` before that path was removed. Do not
+    commit it or delete it with `git clean`.
+14. **The output-config JSON is stale archive data.** Under Hyprland,
+    `hyprctl monitors` is authoritative (`DP-1`, 2560×1440@240, scale 1, VRR
+    on, 10-bit). The live `~/.config/kineticweoutputconfig.json` is gone; do not
+    trust `kineticwe/kineticweoutputconfig.json`.
 15. **`kineticwe.kwe` contains stale tiling blocks** for UUIDs that are not in
     `[Desktops]` (`1999f8fa…`, `6f765c7a…`, `c9f56509…`, `d51b32c5…`,
     `dbba8f33…`). Empty `tiles` arrays are normal floating state.
-16. **`.kwe` files are generated** by Kinetic Settings and re-applied at session
-    start. Hand edits can be overwritten by the Settings UI or session
-    shutdown.
-17. **Noctalia's repo config is not deployed.**
-    `~/.config/noctalia-kwe/` is empty. The live overrides are
-    `~/.local/state/noctalia-kwe/settings.toml` (`config_version = 16`), which
-    wins over any copied full-config file.
-18. **The live Noctalia state file contains secrets.** It has API keys under
-    `[plugin_settings."coder/deepseek_usage"]` and
-    `[plugin_settings."noctalia/wallhaven"]`. Never copy, print, diff, or
-    commit that file. The repo export contains no keys.
-19. **DMS's `plugin_settings.json` also contains secrets.** See item 3.
-20. **Noctalia regenerates `kineticwe/decoration.colors`.** A theme or wallpaper
-    change in the legacy session can overwrite it through the built-in
-    `kineticwe` template.
-21. **Noctalia merge order:** all `*.toml` in `~/.config/noctalia-kwe/` are
-    merged alphabetically, then `~/.local/state/noctalia-kwe/settings.toml` is
-    applied as overrides.
+16. **`.kwe` files are archive snapshots.** Kinetic Settings no longer runs and
+    no session re-applies them.
+17. **KineticWE and Noctalia are not deployed.** There is no
+    `~/.config/noctalia-kwe/`, no `~/.config/kineticwe`, and no live Noctalia
+    state.
+18. **The archived Noctalia live config is sanitized.**
+    `noctalia-full-config.live.toml` has both `api_key` values replaced by
+    `REDACTED`; never add real keys to it.
+19. **DMS's `plugin_settings.json` contains secrets.** See item 3.
+20. **`kineticwe/decoration.colors` is a static archive snapshot.** Nothing
+    regenerates it now.
+21. **Noctalia merge order no longer applies.** The live directory and state
+    file were deleted.
 22. **No build/test suite exists.** Don't add one or run package managers to
     validate dotfiles. Use §8.
 23. **`~/.config/opencode/service.json` contains a password.** It is
@@ -1022,8 +1036,29 @@ plugins, a different bar, wallpaper `~/Pictures/wallhaven-kwlk51.jpg`,
     clang, cmake, jq, ripgrep, fd, and gh work.
 28. **Screenshots:** use `dms screenshot full --dir /tmp/opencode
     --filename screenshot.png --no-clipboard`. It writes 2560×1440 PNGs.
-    Spectacle is still installed for the legacy session but is not the reliable
-    path under Hyprland.
+    Spectacle was removed with the KDE cleanup.
+29. **The xBRZ zoom plugin is ABI-bound to Hyprland.** Its `zoom-xbrz.so` is
+    built against the installed headers (0.57.2) and gitignored; the shader is
+    embedded at build time and `src/shader_data.hpp` is generated/ignored. The
+    canonical source is <https://github.com/opigod/hyprland-zoom-xbrz>. After
+    each Hyprland package update run `make -C hypr/plugins/zoom-xbrz clean all`,
+    then `hyprctl plugin unload ~/.config/hypr/plugins/zoom-xbrz/zoom-xbrz.so`
+    and `hyprctl plugin load ~/.config/hypr/plugins/zoom-xbrz/zoom-xbrz.so`. A
+    plain reload keeps the old mapping; a full Hyprland restart reloads it from
+    `zoom.lua`. If Hyprland misbehaves, unload the plugin the same way. The
+    xBRZ pass replaces the color-managed final blit; colors matched on the
+    current SDR 10-bit output, but HDR/wide-gamut may need a CM-aware variant.
+30. **Waterfox replaced Firefox Nightly on 2026-11-21.** `waterfox-bin`
+    (CachyOS repo) is the default browser: `mimeapps.list` points web types at
+    `waterfox.desktop`, and the Nightly tree, launchers, and desktop entries
+    are gone. `install.sh` no longer installs a browser. The Nightly profile
+    `dxxn1v4t.default-nightly-1` was cloned over the existing Waterfox profile
+    `~/.waterfox/pa0ksiir.default-release`; the previous 53 MB Waterfox profile
+    is kept as `pa0ksiir.default-release.bak.20261121-204322` for rollback, and
+    the Nightly profiles stay in `~/.config/mozilla/firefox/` as a fallback.
+    Waterfox is at `Milestone=153.7.0` while the last Nightly was 159.0a1, so
+    the clone is a small downgrade: check bookmarks, logins (`logins.db`), and
+    add-ons on first start.
 
 ---
 
@@ -1040,6 +1075,7 @@ bash -n install.sh                # installer syntax
 ./install.sh --dry-run --yes      # what a deploy would change; writes nothing
 
 hyprctl configerrors              # current Hyprland config errors (empty = ok)
+hyprctl plugin list               # xBRZ zoom plugin loaded
 find hypr -name '*.lua' -print0 | xargs -0 -n1 luac -p
 jq empty dms/settings.json dms/plugins.lock.json
 fish -n fish/config.fish fish/conf.d/*.fish fish/functions/*.fish
@@ -1050,7 +1086,8 @@ hyprctl monitors                      # current displays (read-only)
 
 python3 - <<'PY'
 import tomllib
-for p in ("noctalia-full-config.toml", "kineticwe/lsfg-vk/conf.toml"):
+for p in ("noctalia-full-config.toml", "noctalia-full-config.live.toml",
+          "kineticwe/lsfg-vk/conf.toml"):
     tomllib.load(open(p, "rb"))
 print("TOML OK")
 PY
@@ -1074,8 +1111,8 @@ Notes:
 - No standard validator is available for KConfig files (`.kwe`, `kdeglobals`,
   `kglobalshortcutsrc`); do not rewrite them with an INI parser, because
   KConfig uses nested `[Section][Subsection]` syntax.
-- Do not run `noctalia-kwe`, KineticWE binaries, `dms run`, or other live
-  GUI/session components to "test" config.
+- Do not run `dms run` or other live GUI/session components to "test" config.
+  KineticWE/Noctalia binaries are no longer installed.
 - `~/.config/opencode/service.json` is not tracked; never print or dump it in
   checks. Likewise, never dump `dms/plugin_settings.json`.
 
@@ -1092,26 +1129,17 @@ Notes:
 | `~/.local/state/dms/` | DMS runtime state: session, app usage, wallhaven cache, PAM/wellbeing |
 | `~/Pictures/Screenshots/` | Default `dms screenshot` output |
 | `/usr/share/wayland-sessions/hyprland.desktop` | Hyprland session entry |
-| `/usr/share/wayland-sessions/kineticwe.desktop` | Legacy KineticWE session entry |
-| `/usr/bin/kinetic-we`, `/usr/bin/start-kineticwe` | Legacy KineticWE launcher/session start |
-| `/usr/bin/noctalia-kwe` | Legacy Noctalia shell binary |
-| `/usr/share/kineticwe-wayland/` | Legacy compositor effects, scripts, tabbox, frames, assets |
 | `~/.config/opencode/` | Live OpenCode config dir; `cli.json`/`opencode.json` symlink into this repo; `service.json` is machine-local |
 | `~/.local/state/opencode/opencode-cost/cost.sqlite` | `/cost` plugin ledger read by the local sidebar widget |
 | `~/.config/gtk-3.0/dank-colors.css`, `~/.config/gtk-4.0/dank-colors.css` | DMS Matugen GTK color outputs |
-| `~/.config/gtk-3.0/noctalia.css`, `gtk-4.0/noctalia.css` | Stale legacy Noctalia GTK outputs |
 | `~/.config/qt6ct/`, `~/.config/qt5ct/` | Qt theme config; generated colors may be stale |
-| `~/.local/share/color-schemes/noctalia.colors` | Legacy Noctalia KDE color scheme |
-| `~/.config/kdeglobals` | Live KDE globals; exposed in repo via `kineticwe/kdeglobals` symlink |
-| `~/.config/zed`, `~/.config/ghostty`, `~/.config/nvim`, `~/.config/kineticwe` | Live symlinks back into this repo |
+| `~/.config/zed`, `~/.config/ghostty`, `~/.config/nvim` | Live symlinks back into this repo |
 | `~/.config/opencode/service.json` | OpenCode service password; never print/copy |
 | `~/opencode-plugins/current-session-cost` | Live symlink to `opencode/plugins/current-session-cost` |
 | `~/.cache/opencode/npm/` | Fetched npm plugin cache; not tracked |
 | `/usr/share/icons/Bibata-Modern-Ice` | Deployed cursor theme |
-| `/opt/firefox-nightly` | Official Firefox Nightly tarball tree; owned by `opi` so its updater can write |
-| `/usr/share/applications/firefox-nightly.desktop` | Nightly launcher written by `install.sh` |
-| `/usr/local/bin/firefox-nightly` | Symlink to `/opt/firefox-nightly/firefox` |
-| `~/.config/mozilla/firefox/` | Nightly profile (Nightly follows XDG config, not `~/.mozilla`) |
+| `~/.waterfox/` | Waterfox profiles; `waterfox-bin` comes from the CachyOS repo and is the default browser |
+| `~/.config/mozilla/firefox/` | Legacy Firefox Nightly profiles, kept after the 2026-11-21 migration |
 | `~/.local/share/zed/extensions/installed/vesper-blur` | Deployed Zed theme extension |
 
 Installed Hyprland/DMS packages (as of verification): `hyprland 0.57.2-1.1`,
@@ -1119,8 +1147,10 @@ Installed Hyprland/DMS packages (as of verification): `hyprland 0.57.2-1.1`,
 `matugen 4.2.0-1.1`, `hyprland-guiutils 0.2.2-6.1`, `hyprlang 0.6.8-5.1`,
 `hyprtoolkit 0.6.0-3.1`, `hyprutils 0.14.4-1`, `hyprwire 0.3.1-3.1`,
 `hyprcursor 0.1.14-1.1`, `hyprgraphics 0.6.0-1.1`.
-Legacy KineticWE packages: `kineticwe 2:0.2.0-1.202611101712`,
-`kineticwe-noctalia`, `kineticwe-greeter`, `kineticwe-keyring`.
+The KineticWE/Noctalia packages, KDE Plasma, and the KDE portal/polkit agents
+were removed on 2026-11-20. Current portal providers are
+`xdg-desktop-portal-gtk` and `xdg-desktop-portal-hyprland`; DMS provides the
+polkit agent.
 
 ---
 

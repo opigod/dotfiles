@@ -1,10 +1,9 @@
 {
   "lockfileVersion": 1,
   "plugins": {
-    "dankKDEConnect": {
-      "repo": "https://github.com/duxlabs-dev/dux-plugins",
-      "path": "DankKDEConnect",
-      "commit": "7a964dad725964550734e43dbbcf88c72829d847"
+    "duck": {
+      "repo": "https://github.com/Gamen0ut/Duck",
+      "commit": "33f16d18cc93a4ba6a55467d9f7010026464742b"
     },
     "wallhavenCarousel": {
       "repo": "https://github.com/alicercedigital/wallhaven-carousel",
